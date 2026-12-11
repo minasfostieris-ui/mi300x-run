@@ -19,7 +19,10 @@ create a GPU droplet without a payment method on file:
   droplet can be created, even when promotional credit covers the full cost.
   This is documented in AMD's own hackathon walkthroughs (lablab.build, March
   and April 2026): "the platform requires a valid payment method on file, even
-  if your $100 credits will cover everything".
+  if your $100 credits will cover everything". DigitalOcean's own support page
+  states why: "We use payment information to verify your identity, which allows
+  us to keep DigitalOcean safe against spammers and bots." The card is an
+  identity check, not a charge.
 - AMD's Developer Cloud FAQ, however, describes the no-card case as supported:
   "if your credit expires and you have no active payment method on file, your
   AMD GPU VM will be destroyed" — which implies a credit-funded VM can exist
@@ -30,8 +33,9 @@ the account. Could you either:
 
 1. provision the $100 credit on an account that can launch a GPU droplet
    without a payment method, or
-2. issue the credit as a redemption/coupon code that DigitalOcean treats as
-   prepaid balance, so no card is required, or
+2. confirm whether any identity verification exists that does not require a
+   card, given that DigitalOcean describes the payment method as identity
+   verification rather than billing, or
 3. confirm in writing that a payment method is mandatory for all GPU droplets,
    in which case I will stop trying to use the credit.
 

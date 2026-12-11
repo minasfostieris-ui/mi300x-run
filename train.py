@@ -108,10 +108,7 @@ def hf_token():
         return UserSecretsClient().get_secret('HF_TOKEN')
     except Exception:
         import os
-        tok = os.environ.get('HF_TOKEN')
-        if not tok:
-            raise SystemExit('set HF_TOKEN (Kaggle secret or env var)')
-        return tok
+        return os.environ.get('HF_TOKEN') or None
 
 
 def fetch_data(tier, token):
@@ -127,24 +124,37 @@ def fetch_data(tier, token):
 
 
 def fetch_ckpt(tier, token):
-    from huggingface_hub import HfApi
-    api = HfApi(token=token)
+    import shutil
+    from huggingface_hub import hf_hub_download
     name = {'16': 'pixel_unet16', '32': 'pixel_unet32', '64': 'pixel_unet64'}[tier]
     dst = WORK / f'{name}_init.pt'
     if dst.exists():
         return dst
-    for candidate in (f'checkpoints/{name}_v2.pt', f'checkpoints/{name}_v4.pt', f'checkpoints/{name}.pt'):
-        try:
-            api.download_bucket_files(BUCKET, files=[(candidate, str(dst))], token=token)
-            print('init from', candidate, flush=True)
-            return dst
-        except Exception as e:
-            print('miss', candidate, repr(e)[:80], flush=True)
+    try:
+        pub = hf_hub_download('minas2025/pixel-tti-checkpoints', f'{name}.pt',
+                              token=token, local_dir=str(WORK / 'pub'))
+        shutil.copy(pub, dst)
+        print('init from public', name, flush=True)
+        return dst
+    except Exception as e:
+        print('public ckpt miss', repr(e)[:90], flush=True)
+    if token:
+        from huggingface_hub import HfApi
+        api = HfApi(token=token)
+        for candidate in (f'checkpoints/{name}_v2.pt', f'checkpoints/{name}_v4.pt', f'checkpoints/{name}.pt'):
+            try:
+                api.download_bucket_files(BUCKET, files=[(candidate, str(dst))], token=token)
+                print('init from', candidate, flush=True)
+                return dst
+            except Exception as e:
+                print('miss', candidate, repr(e)[:80], flush=True)
     print('no checkpoint, training from scratch', flush=True)
     return None
 
 
 def push(api, path, tier, step):
+    if api is None:
+        return
     try:
         api.batch_bucket_files(BUCKET, add=[(str(path), f'checkpoints/kaggle_{tier}_{step}.pt')])
         print('pushed', step, flush=True)
@@ -171,7 +181,7 @@ def main():
 
     token = hf_token()
     from huggingface_hub import HfApi
-    api = HfApi(token=token)
+    api = HfApi(token=token) if token else None
 
     shards = fetch_data(args.tier, token)
     imgs, caps = [], []

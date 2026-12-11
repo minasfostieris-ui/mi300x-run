@@ -53,7 +53,7 @@ def main():
         loss = torch.nn.functional.mse_loss(out, target)
         loss.backward()
         opt.step()
-        losses.append(float(loss))
+        losses.append(float(loss.detach()))
         print(f"step {i + 1}/{args.steps}  loss {losses[-1]:.4f}")
         if dev == "cuda":
             torch.cuda.synchronize()

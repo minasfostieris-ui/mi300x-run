@@ -161,6 +161,8 @@ def main():
     ap.add_argument('--lr', type=float, default=3e-4)
     ap.add_argument('--maxlen', type=int, default=0)
     ap.add_argument('--push-every', type=int, default=500)
+    ap.add_argument('--run-steps', type=int, default=0,
+                    help='stop after N steps this session (0 = run to --steps)')
     args = ap.parse_args()
 
     size = int(args.tier)
@@ -218,7 +220,8 @@ def main():
     B = args.batch
     t0 = time.time(); run = 0.0
     out = WORK / f'kaggle_{args.tier}.pt'
-    for step in range(start + 1, args.steps + 1):
+    stop = args.steps if not args.run_steps else min(args.steps, start + args.run_steps)
+    for step in range(start + 1, stop + 1):
         opt.zero_grad(set_to_none=True)
         for _ in range(args.accum):
             idx = random.choices(range(len(imgs)), weights=w, k=B)

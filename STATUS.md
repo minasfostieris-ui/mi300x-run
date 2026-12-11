@@ -45,3 +45,9 @@ use an allocation is already public in this repo:
   (191.7 GB, ROCm 10.2; smoke passed, 200 training steps completed at loss ≈ 0.25)
 - `eval_grid.py` — 16-caption identifiability grid per tier
 - results so far: 16px fully identifiable; 32px noise at step 40k; 64px half-good
+## Constraint added 11 Dec
+
+Checking AMD credits (Developer Cloud Billing, Rewards History, or the
+devcloudrequests mailbox) is forbidden from this point. The 11 Dec credit
+request is therefore a closed loop with no polling; if it ever lands, the
+notification email is the only signal. AMD is not to be re-checked.

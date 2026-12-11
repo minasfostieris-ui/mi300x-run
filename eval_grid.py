@@ -33,12 +33,12 @@ PROMPTS = [
 ]
 
 
-def load(tier, ckpt, dev):
+def load(tier, ckpt, dev, weights="ema"):
     path, size, base = FILES[tier]
     local = ckpt or hf_hub_download(REPO, path)
     ck = torch.load(local, map_location=dev, weights_only=False)
     model = UNet(size, base=base).to(dev).eval()
-    state = ck.get("ema") or ck["model"]
+    state = (ck.get("ema") if weights == "ema" else None) or ck["model"]
     model.load_state_dict(state)
     tokz = CLIPTokenizer.from_pretrained("openai/clip-vit-base-patch32")
     txt = CLIPTextModel.from_pretrained("openai/clip-vit-base-patch32").to(dev).eval()
@@ -71,12 +71,13 @@ def main():
     ap.add_argument("--cfg", type=float, default=2.0)
     ap.add_argument("--scale", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--weights", default="ema", choices=["ema", "model"])
     ap.add_argument("--out", default="grid.png")
     args = ap.parse_args()
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     torch.manual_seed(args.seed)
-    model, tokz, txt, size, step = load(args.tier, args.ckpt, dev)
+    model, tokz, txt, size, step = load(args.tier, args.ckpt, dev, args.weights)
     maxlen = 32 if args.tier == "16" else 77
 
     rows = []

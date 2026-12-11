@@ -51,3 +51,23 @@ Checking AMD credits (Developer Cloud Billing, Rewards History, or the
 devcloudrequests mailbox) is forbidden from this point. The 11 Dec credit
 request is therefore a closed loop with no polling; if it ever lands, the
 notification email is the only signal. AMD is not to be re-checked.
+
+## Final sweep (11 Dec, after the $100 request)
+
+Additional programmes checked and closed:
+
+| Programme | Gate |
+|---|---|
+| Nebius Research Grants | postgraduate/PhD/postdoc/faculty only |
+| Denvr AI Ascend | startups registered in US/Canada/UK, business verification |
+| Swiss AI Initiative | Swiss institutional affiliation |
+| AWS Cloud Credit for Research | student status |
+| Vast.ai Startup Program | startup, credit matching on spend |
+| Super Protocol Startup | startup |
+| Modal for Academics | payment method + university affiliation |
+| Together AI Research Credits | invite-only |
+| TPU Research Cloud | TPU not GPU; weeks-long review; form needs Google login |
+| Google Cloud research credits | academic |
+| Shadeform / Hyperstack / Massed Compute | no card-free trial credit |
+| Tenstorrent Cloud | no free tier |
+| Starfield/lablab hackathons | no GPU allocation stated |

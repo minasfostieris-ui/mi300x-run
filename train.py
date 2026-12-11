@@ -27,6 +27,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image
 import pyarrow.parquet as pq

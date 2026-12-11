@@ -131,7 +131,7 @@ def fetch_ckpt(tier, token):
     if dst.exists():
         return dst
     try:
-        pub = hf_hub_download('minas2025/pixel-tti-checkpoints', f'{name}.pt',
+        pub = hf_hub_download('minas2025/pixel-tti-checkpoints', f'checkpoints/{name}.pt',
                               token=token, local_dir=str(WORK / 'pub'))
         shutil.copy(pub, dst)
         print('init from public', name, flush=True)

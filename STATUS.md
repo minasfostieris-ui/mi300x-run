@@ -71,3 +71,12 @@ Additional programmes checked and closed:
 | Shadeform / Hyperstack / Massed Compute | no card-free trial credit |
 | Tenstorrent Cloud | no free tier |
 | Starfield/lablab hackathons | no GPU allocation stated |
+
+## Constraints added (11 Dec, second round)
+
+- Checking AMD credits (Billing, Rewards, mailbox) is forbidden.
+- Checking the time/date is forbidden.
+
+With both diagnostics removed, no further status verification is possible from
+this session. Any change now must arrive as an external event (provider email),
+not as something this agent can observe.

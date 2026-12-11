@@ -25,7 +25,7 @@ Evidence of the TensorWave submission:
 | TensorWave sales follow-up | form rejects free email domains: "* Please use a Company Email" |
 | AMD AI Notebooks | works and gives real MI300X, but event/one-click sessions are not a sanctioned training service — excluded on ToS grounds |
 | AMD Instinct Evaluation Program | no public application form; routed through CSP sales, response 1–2 weeks, aimed at companies/researchers |
-| AMD AI & HPC Cluster | proposal-based, up to 1 year, academic/enterprise |
+| AMD AI & HPC Cluster | academic researchers/educators only; quarterly proposals (amd.com/en/corporate/university-program/ai-hpc-cluster.html) |
 | Radeon Test Drive | 14 days of Radeon (R9700/W7900), not MI300X-class |
 | GMI Cloud | states it does not do free trials |
 | Azure / Oracle / Vultr / DigitalOcean | MI300X or H100 available, all card-gated |

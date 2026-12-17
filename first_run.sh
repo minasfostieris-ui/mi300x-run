@@ -32,6 +32,10 @@ if ! "$PY" -c "import torch,sys; sys.exit(0 if torch.cuda.is_available() else 1)
   exit 2
 fi
 
+if [ -z "${HF_TOKEN:-}" ]; then
+  echo "note: HF_TOKEN unset - training runs, but checkpoints will not be backed up to remote storage"
+fi
+
 echo "== smoke"
 "$PY" smoke.py --steps 3
 

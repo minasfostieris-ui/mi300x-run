@@ -21,6 +21,7 @@ import argparse
 import collections
 import io
 import json
+import os
 import pathlib
 import random
 import time
@@ -95,7 +96,8 @@ class UNet(nn.Module):
         return self.out(u2)
 
 
-WORK = pathlib.Path('/kaggle/working') if pathlib.Path('/kaggle').exists() else pathlib.Path('/tmp/pixeltti')
+WORK = pathlib.Path(os.environ.get('PIXELTTI_WORK') or (
+    '/kaggle/working' if pathlib.Path('/kaggle').exists() else '/tmp/pixeltti'))
 WORK.mkdir(parents=True, exist_ok=True)
 DEV = 'cuda' if torch.cuda.is_available() else 'cpu'
 REPO = 'minas2025/pixel-tti-3m-native'
@@ -268,9 +270,9 @@ def main():
         if step % args.push_every == 0:
             torch.save({'model': model.state_dict(), 'ema': ema, 'step': step}, out)
             push(api, out, args.tier, step)
-    torch.save({'model': model.state_dict(), 'ema': ema, 'step': args.steps}, out)
-    push(api, out, args.tier, args.steps)
-    print('DONE', args.tier, args.steps, flush=True)
+    torch.save({'model': model.state_dict(), 'ema': ema, 'step': stop}, out)
+    push(api, out, args.tier, stop)
+    print('DONE', args.tier, stop, flush=True)
 
 
 if __name__ == '__main__':

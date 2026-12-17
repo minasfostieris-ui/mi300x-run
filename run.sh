@@ -39,16 +39,24 @@ PY
 
   fetch)
     $PY - <<'PY'
-import os
-from huggingface_hub import snapshot_download
+import os, pathlib
+from huggingface_hub import snapshot_download, hf_hub_download
 tok = os.environ.get("HF_TOKEN") or None
-for repo, kind, dest in [
-    ("minas2025/pixel-tti-checkpoints", "model", "ckpts"),
-    ("minas2025/pixel-tti-native", "dataset", "data"),
-]:
-    print("downloading", repo)
-    snapshot_download(repo_id=repo, repo_type=kind, local_dir=dest, token=tok)
-print("done")
+work = pathlib.Path(os.environ.get("PIXELTTI_WORK") or (
+    "/kaggle/working" if pathlib.Path("/kaggle").exists() else "/tmp/pixeltti"))
+patterns = {"16": "v6/16/*.parquet", "32": "v5/32/*.parquet", "64": "v5/64/*.parquet"}
+for tier, pat in patterns.items():
+    print("dataset", tier, pat)
+    snapshot_download("minas2025/pixel-tti-3m-native", repo_type="dataset",
+                      allow_patterns=[pat], token=tok, local_dir=str(work / "data"), max_workers=8)
+for name in ("pixel_unet16", "pixel_unet32", "pixel_unet64"):
+    print("checkpoint", name)
+    try:
+        hf_hub_download("minas2025/pixel-tti-checkpoints", f"checkpoints/{name}.pt",
+                        token=tok, local_dir=str(work / "pub"))
+    except Exception as e:
+        print("  miss", repr(e)[:90])
+print("done ->", work)
 PY
     ;;
 

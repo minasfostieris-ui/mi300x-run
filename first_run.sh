@@ -16,6 +16,7 @@ cd "$(dirname "$0")"
 TIER="${1:-32}"
 RUN="${2:-500}"
 PY="${PYTHON:-python3}"
+export PIXELTTI_WORK="${PIXELTTI_WORK:-$([ -d /kaggle ] && echo /kaggle/working || echo /tmp/pixeltti)}"
 
 echo "== env"
 "$PY" - <<'PY'
@@ -49,3 +50,10 @@ echo "== grid: tier $TIER, raw model weights"
 
 echo "== train: tier $TIER, $RUN steps"
 "$PY" train.py --tier "$TIER" --steps 200000 --run-steps "$RUN" --batch 64 --accum 1
+
+CKPT="$PIXELTTI_WORK/kaggle_${TIER}.pt"
+if [ -f "$CKPT" ]; then
+  echo "== grid: tier $TIER, trained checkpoint ($CKPT)"
+  "$PY" eval_grid.py --tier "$TIER" --ckpt "$CKPT" --weights ema --n 4 --scale 8 \
+    --out "grids/${TIER}_trained_ema.png" || echo "trained grid failed - continuing"
+fi

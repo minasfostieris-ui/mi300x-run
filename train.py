@@ -127,12 +127,33 @@ def fetch_data(tier, token):
 
 
 def fetch_ckpt(tier, token):
+    import re
     import shutil
     from huggingface_hub import hf_hub_download
     name = {'16': 'pixel_unet16', '32': 'pixel_unet32', '64': 'pixel_unet64'}[tier]
     dst = WORK / f'{name}_init.pt'
     if dst.exists():
         return dst
+    if token:
+        try:
+            from huggingface_hub import HfApi
+            api = HfApi(token=token)
+            pat = re.compile(rf'(^|/)kaggle_{tier}_(\d+)\.pt$')
+            best = None
+            for f in api.list_bucket_tree(BUCKET, prefix='checkpoints/', recursive=True):
+                m = pat.search(getattr(f, 'path', '') or '')
+                if m and (best is None or int(m.group(2)) > best[0]):
+                    best = (int(m.group(2)), getattr(f, 'path'))
+            if best:
+                tmp = WORK / f'kaggle_{tier}_resume.pt'
+                tmp.unlink(missing_ok=True)
+                api.download_bucket_files(BUCKET, files=[(best[1], str(tmp))], token=token)
+                if tmp.exists() and tmp.stat().st_size > 0:
+                    shutil.move(str(tmp), str(dst))
+                    print('init from bucket', best[1], flush=True)
+                    return dst
+        except Exception as e:
+            print('bucket resume miss', repr(e)[:90], flush=True)
     try:
         pub = hf_hub_download('minas2025/pixel-tti-checkpoints', f'checkpoints/{name}.pt',
                               token=token, local_dir=str(WORK / 'pub'))

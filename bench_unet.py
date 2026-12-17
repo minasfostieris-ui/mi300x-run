@@ -52,7 +52,7 @@ class Block(nn.Module):
 class UNet(nn.Module):
     def __init__(self, size, base=None, temb=256):
         super().__init__()
-        base = base or (64 if size <= 16 else 96 if size == 32 else 144)
+        base = base or (128 if size <= 16 else 96 if size == 32 else 144)
         self.tmlp = nn.Sequential(nn.Linear(256, temb), nn.SiLU(), nn.Linear(temb, temb))
         self.ctx = nn.Linear(512, 256)
         self.inp = nn.Conv2d(3, base, 3, padding=1)

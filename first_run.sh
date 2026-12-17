@@ -37,6 +37,13 @@ if [ -z "${HF_TOKEN:-}" ]; then
   echo "note: HF_TOKEN unset - training runs, but checkpoints will not be backed up to remote storage"
 fi
 
+echo "== deps"
+if ! "$PY" -c "import transformers, pyarrow, PIL, numpy, huggingface_hub" 2>/dev/null; then
+  echo "installing missing python packages"
+  "$PY" -m pip install -q transformers pyarrow pillow numpy huggingface_hub
+fi
+"$PY" -c "import transformers, pyarrow, PIL, numpy, huggingface_hub; print('deps OK')"
+
 echo "== smoke"
 "$PY" smoke.py --steps 10
 

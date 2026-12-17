@@ -37,11 +37,11 @@ echo "== smoke"
 
 echo "== grid: tier $TIER, ema weights"
 "$PY" eval_grid.py --tier "$TIER" --weights ema --n 4 --scale 8 \
-  --out "grids/${TIER}_ema.png"
+  --out "grids/${TIER}_ema.png" || echo "ema grid failed - continuing"
 
 echo "== grid: tier $TIER, raw model weights"
 "$PY" eval_grid.py --tier "$TIER" --weights model --n 4 --scale 8 \
-  --out "grids/${TIER}_model.png"
+  --out "grids/${TIER}_model.png" || echo "model grid failed - continuing"
 
 echo "== train: tier $TIER, $RUN steps"
 "$PY" train.py --tier "$TIER" --steps 200000 --run-steps "$RUN" --batch 64 --accum 1

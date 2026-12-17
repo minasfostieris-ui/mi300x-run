@@ -38,7 +38,7 @@ if [ -z "${HF_TOKEN:-}" ]; then
 fi
 
 echo "== smoke"
-"$PY" smoke.py --steps 3
+"$PY" smoke.py --steps 10
 
 echo "== grid: tier $TIER, ema weights"
 "$PY" eval_grid.py --tier "$TIER" --weights ema --n 4 --scale 8 \

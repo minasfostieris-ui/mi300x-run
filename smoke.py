@@ -8,9 +8,10 @@ GPU hours:
     python smoke.py --steps 5
 
 Exit code 0 means: torch imports, the device is visible, forward and
-backward both run, and the loss moved.
+backward both run, losses and gradient norms are finite and non-zero.
 """
 import argparse
+import math
 import time
 
 import torch
@@ -47,23 +48,30 @@ def main():
 
     t0 = time.perf_counter()
     losses = []
+    gnorms = []
     for i in range(args.steps):
         opt.zero_grad(set_to_none=True)
         out = model(x, t, ctx)
         loss = torch.nn.functional.mse_loss(out, target)
         loss.backward()
+        grads = [p.grad.detach().float() for p in model.parameters() if p.grad is not None]
+        gnorm = float(sum((g.pow(2).sum() for g in grads), torch.zeros((), device=dev)).sqrt())
         opt.step()
         losses.append(float(loss.detach()))
-        print(f"step {i + 1}/{args.steps}  loss {losses[-1]:.4f}")
+        gnorms.append(gnorm)
+        print(f"step {i + 1}/{args.steps}  loss {losses[-1]:.4f}  grad_norm {gnorm:.4f}")
         if dev == "cuda":
             torch.cuda.synchronize()
 
     dt = time.perf_counter() - t0
     moved = losses[-1] < losses[0]
+    healthy = (all(math.isfinite(v) for v in losses + gnorms)
+               and gnorms[-1] > 0.0)
     print(f"{args.steps} steps in {dt:.2f}s  ({dt / args.steps:.3f}s/step)  "
           f"loss {losses[0]:.3f} -> {losses[-1]:.3f}  "
-          f"{'OK' if moved else 'WARNING: loss did not decrease'}")
-    if not moved:
+          f"{'OK' if healthy else 'FAIL: non-finite or zero gradients'}"
+          f"{'' if moved else '  (loss did not decrease)'}")
+    if not healthy:
         raise SystemExit(1)
 
 

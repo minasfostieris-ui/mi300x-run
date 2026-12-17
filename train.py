@@ -21,6 +21,7 @@ import argparse
 import collections
 import io
 import json
+import math
 import os
 import pathlib
 import random
@@ -246,9 +247,20 @@ def main():
         blob = torch.load(init, map_location=DEV, weights_only=False)
         model.load_state_dict(blob['model'])
         start = int(blob.get('step', 0))
+    if start >= args.steps:
+        print(f'no steps to run: loaded step {start} >= --steps {args.steps}', flush=True)
+        return
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.99))
     ema = {k: v.detach().clone().float() for k, v in model.state_dict().items()}
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps, eta_min=2e-5)
+    if start > 0:
+        lr_now = 2e-5 + 0.5 * (args.lr - 2e-5) * (1 + math.cos(math.pi * start / args.steps))
+        for g in opt.param_groups:
+            g['initial_lr'] = args.lr
+            g['lr'] = lr_now
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+            opt, T_max=args.steps, eta_min=2e-5, last_epoch=start)
+    else:
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.steps, eta_min=2e-5)
     scaler = torch.amp.GradScaler('cuda', enabled=(DEV == 'cuda'))
 
     B = args.batch
